@@ -4485,7 +4485,7 @@
           "Brands"
         ],
         "summary": "List Brand User Migration Users",
-        "description": "Lists users for an `in_progress` migration, ordered by user ID. The default\n`not_started` filter lists active end users in the source scope without an\nattempt for this migration. Attempted statuses include users that have since\nmoved scope or become inactive. Users ignored for no brand interaction are\nnot listed, including with `status=all`.\n\nFor account-to-brand migrations, the initial list uses recorded brand\ninteractions, without confirming them in Search. A migration attempt confirms\ninteraction; users without it are recorded as ignored and drop off the list.\nBrand-to-account migrations list source users assigned to the brand.\n\nEach entry has `user_id` and `status`. Attempted entries also include\n`migration_id`, and `migration_action` when recorded. Failed and conflicted\nentries include `status_info`; conflicted entries also include `matching_users`.\n\n#### Pagination\n\n* Cursor pagination only; default and maximum page size is 100.\n* Use `page[size]`, and either `page[after]` or `page[before]`, not both cursors.\n\n#### Allowed For\n\n* Admins\n\n#### Availability\n\nRequires multibrand and brand user migration enabled for the account. Onboarding into an inactive brand is not allowed;\noffboarding from one is allowed.\n",
+        "description": "Lists users for an `in_progress` migration, ordered by user ID. The default\n`not_started` filter lists active end users in the source scope without an\nattempt for this migration. Attempted statuses include users that have since\nmoved scope or become inactive. Users ignored for no brand interaction are\nnot listed, including with `status=all`.\n\nFor account-to-brand migrations, the initial list uses recorded brand\ninteractions, without confirming them in Search. A migration attempt confirms\ninteraction; users without it are recorded as ignored and drop off the list.\nBrand-to-account migrations list source users assigned to the brand.\n\nEach entry has `user_id` and `status`. Attempted entries also include\n`migration_id`, and `migration_action` when recorded. Failed entries include\n`status_info`, as do conflicted entries when a reason was recorded; conflicted\nentries also include `matching_users`.\n\n#### Pagination\n\n* Cursor pagination only; default and maximum page size is 100.\n* Use `page[size]`, and either `page[after]` or `page[before]`, not both cursors.\n\n#### Allowed For\n\n* Admins\n\n#### Availability\n\nRequires multibrand and brand user migration enabled for the account. Onboarding into an inactive brand is not allowed;\noffboarding from one is allowed.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/CursorPaginationPage"
@@ -4534,6 +4534,83 @@
                 "examples": {
                   "default": {
                     "$ref": "#/components/examples/UserMigrationInactiveExample"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "users:read"
+            ]
+          },
+          {
+            "oauth2": [
+              "read"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v2/brands/{brand_id}/user_migrations/{migration_id}/users/{user_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/BrandId"
+        },
+        {
+          "$ref": "#/components/parameters/BrandUserMigrationId"
+        },
+        {
+          "$ref": "#/components/parameters/UserId"
+        }
+      ],
+      "get": {
+        "operationId": "ShowBrandUserMigrationUser",
+        "tags": [
+          "Brand User Migrations",
+          "Brands"
+        ],
+        "summary": "Show Brand User Migration User",
+        "description": "Returns where one user stands in the migration. Read-only; no records are\nchanged.\n\n| status             | Meaning\n| ------------------ | -------\n| `not_started`      | An active end user in the source scope, with no attempt yet, while the migration is `in_progress`\n| `in_progress`      | An attempt is running\n| `completed`        | Migrated\n| `failed`           | The attempt failed; retryable while the source user is active\n| `conflicted`       | No single target-scope match could be chosen\n| `ignored`          | The attempt found nothing to migrate\n| `not_in_migration` | No attempt, and not a user the migration will attempt\n\n`migration_action` is present for `in_progress`, `completed`, and `failed`.\n`migrated_user` (its `id` only) is present for `completed`. `status_info` is\npresent for `failed`, and for `conflicted` and `ignored` when a reason was\nrecorded; `matching_users` is present for `conflicted`.\n\nAttempted users are read from the migration's own records, so a user that\nhas since moved scope, been deactivated, or been merged away still answers;\na merged user reports `completed` with the winner as `migrated_user`.\n\n#### Allowed For\n\n* Admins\n\n#### Availability\n\nRequires multibrand and brand user migration enabled for the account.\nUnlike the preview and migrate endpoints, this answers for a migration that\nis no longer `in_progress`, and for an inactive brand.\n",
+        "responses": {
+          "200": {
+            "description": "The user's status in the migration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandUserMigrationUserStatusResponse"
+                },
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/BrandUserMigrationUserStatusExample"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The brand, migration, or user was not found in the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/UserMigrationNotFoundExample"
                   }
                 }
               }
@@ -46667,6 +46744,84 @@
           "name"
         ]
       },
+      "BrandUserMigrationUserStatusResponse": {
+        "type": "object",
+        "properties": {
+          "user_migration": {
+            "type": "object",
+            "properties": {
+              "matching_users": {
+                "type": "array",
+                "description": "Present only for conflicted users; may be empty",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "format": "int64"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "migrated_user": {
+                "type": "object",
+                "description": "Present only for completed users",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "ID of the migrated user; the merge winner for a merge"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "migration_action": {
+                "type": "string",
+                "description": "Present for in_progress, completed, and failed users",
+                "enum": [
+                  "update",
+                  "clone",
+                  "merge",
+                  "move_references"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "not_started",
+                  "in_progress",
+                  "completed",
+                  "failed",
+                  "conflicted",
+                  "ignored",
+                  "not_in_migration"
+                ]
+              },
+              "status_info": {
+                "type": "string",
+                "description": "Present for failed users, and for conflicted and ignored users when a\nreason was recorded. Failed users carry a stable failure code such as\n`user_tickets_exceeded` or `unexpected_error`. Conflicted users carry\nthe reason, such as `multiple_target_matches`. Ignored users carry the\nreason, such as `no_brand_interaction`.\n"
+              },
+              "user_id": {
+                "type": "integer",
+                "format": "int64",
+                "description": "ID of the source user"
+              }
+            },
+            "required": [
+              "user_id",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "user_migration"
+        ]
+      },
       "BrandUserMigrationUsersResponse": {
         "type": "object",
         "allOf": [
@@ -46723,8 +46878,7 @@
                     },
                     "status_info": {
                       "type": "string",
-                      "description": "Present for failed and conflicted entries. Failed entries contain a\nstable failure code such as `user_tickets_exceeded` or\n`unexpected_error`. Conflicted entries contain the stored reason\nsuch as `multiple_target_matches`, or null if unavailable.\n",
-                      "nullable": true
+                      "description": "Present for failed entries, and for conflicted entries when a\nreason was recorded. Failed entries contain a stable failure code\nsuch as `user_tickets_exceeded` or `unexpected_error`. Conflicted\nentries contain the stored reason such as `multiple_target_matches`.\n"
                     },
                     "user_id": {
                       "type": "integer",
@@ -82441,6 +82595,18 @@
             ]
           },
           "error": "RecordInvalid"
+        }
+      },
+      "BrandUserMigrationUserStatusExample": {
+        "value": {
+          "user_migration": {
+            "migrated_user": {
+              "id": 201
+            },
+            "migration_action": "merge",
+            "status": "completed",
+            "user_id": 101
+          }
         }
       },
       "BrandUserMigrationUsersExample": {

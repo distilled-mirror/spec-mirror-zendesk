@@ -11559,6 +11559,60 @@
           }
         }
       },
+      "KnowledgeQuickAnswersTranslationRequest": {
+        "type": "object",
+        "properties": {
+          "from_locale": {
+            "type": "string",
+            "description": "The locale of the input texts (e.g., \"en-us\").",
+            "maxLength": 35
+          },
+          "search_id": {
+            "type": "string",
+            "description": "Unique identifier for tracking the search request that generated the quick answer."
+          },
+          "texts": {
+            "type": "array",
+            "description": "The text to translate, the quick answer. Exactly 1 item, non-blank, at most 2000 characters.",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "ticket_id": {
+            "type": "integer",
+            "description": "The ID of the ticket the quick answer is being translated for."
+          },
+          "to_locale": {
+            "type": "string",
+            "description": "The locale to translate the texts into (e.g., \"de\").",
+            "maxLength": 35
+          }
+        },
+        "required": [
+          "texts",
+          "from_locale",
+          "to_locale",
+          "ticket_id",
+          "search_id"
+        ]
+      },
+      "KnowledgeQuickAnswersTranslationResponse": {
+        "type": "object",
+        "properties": {
+          "translations": {
+            "type": "array",
+            "description": "The translated texts, in the same order as the input texts.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "KnowledgeSuggestionsRequest": {
         "type": "object",
         "properties": {
