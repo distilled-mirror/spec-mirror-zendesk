@@ -3172,7 +3172,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       }
     },
     "/api/v2/help_center/{locale}/sections": {
@@ -7808,7 +7809,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       }
     },
     "/api/v2/help_center/translations/{translation_id}": {
