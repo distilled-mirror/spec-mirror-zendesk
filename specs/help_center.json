@@ -55,6 +55,10 @@
       "name": "User Subscriptions"
     },
     {
+      "name": "Users",
+      "description": "Help Center user contribution statistics"
+    },
+    {
       "name": "User Images"
     },
     {
@@ -12515,7 +12519,10 @@
                 "type": "object",
                 "description": "Asset key to URL string mappings.",
                 "additionalProperties": {
-                  "type": "string"
+                  "type": "string",
+                  "x-zoas-sensitive-data": {
+                    "category": "unstructured"
+                  }
                 }
               },
               "metadata": {
@@ -12541,7 +12548,10 @@
             },
             "additionalProperties": {
               "description": "Template name to template content string.",
-              "type": "string"
+              "type": "string",
+              "x-zoas-sensitive-data": {
+                "category": "unstructured"
+              }
             }
           }
         },
@@ -12897,6 +12907,35 @@
           }
         }
       },
+      "UserStatisticsResponse": {
+        "type": "object",
+        "properties": {
+          "article_comments": {
+            "type": "integer",
+            "description": "The number of verified article comments the user has created"
+          },
+          "articles": {
+            "type": "integer",
+            "description": "The number of articles the user has created"
+          },
+          "community_comments": {
+            "type": "integer",
+            "description": "The number of verified community comments the user has created"
+          },
+          "community_posts": {
+            "type": "integer",
+            "description": "The number of verified community posts the user has created"
+          },
+          "subscriptions": {
+            "type": "integer",
+            "description": "The number of subscriptions the user has"
+          },
+          "votes": {
+            "type": "integer",
+            "description": "The total number of votes the user has cast"
+          }
+        }
+      },
       "UserSubscriptionObject": {
         "type": "object",
         "properties": {
@@ -12943,6 +12982,42 @@
             "items": {
               "$ref": "#/components/schemas/UserSubscriptionObject"
             }
+          }
+        }
+      },
+      "VoteDataResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The id of the item that was voted on",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "Localized summary of the vote counts",
+            "readOnly": true
+          },
+          "upvote_count": {
+            "type": "integer",
+            "description": "The number of upvotes the item has received",
+            "readOnly": true
+          },
+          "value": {
+            "type": "string",
+            "description": "The vote value submitted in the request (for example, `up` or `down`)",
+            "nullable": true,
+            "readOnly": true
+          },
+          "vote_count": {
+            "type": "integer",
+            "description": "The total number of votes the item has received",
+            "readOnly": true
+          },
+          "vote_sum": {
+            "type": "integer",
+            "description": "The sum of upvotes (+1) and downvotes (-1) on the item",
+            "readOnly": true
           }
         }
       },
@@ -13008,6 +13083,23 @@
             "$ref": "#/components/schemas/VoteObject"
           }
         }
+      },
+      "VoteValueRequest": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "The direction of the vote",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          }
+        },
+        "required": [
+          "value"
+        ]
       },
       "VotesResponse": {
         "type": "object",
@@ -14214,6 +14306,16 @@
           ]
         }
       },
+      "UserStatisticsResponseExample": {
+        "value": {
+          "article_comments": 7,
+          "articles": 2,
+          "community_comments": 9,
+          "community_posts": 4,
+          "subscriptions": 3,
+          "votes": 12
+        }
+      },
       "UserSubscriptionResponseExample": {
         "value": {
           "user_subscription": {
@@ -14243,6 +14345,16 @@
               "value": -1
             }
           ]
+        }
+      },
+      "VoteDataResponseExample": {
+        "value": {
+          "id": 360039436873,
+          "label": "45 out of 48 found this helpful",
+          "upvote_count": 45,
+          "value": "up",
+          "vote_count": 48,
+          "vote_sum": 42
         }
       },
       "VoteResponseExample": {
