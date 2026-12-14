@@ -25788,7 +25788,7 @@
           "Task Lists"
         ],
         "summary": "Delete Task List",
-        "description": "Deletes the task list with the specified id.\n\n#### Allowed For\n\n* Agents",
+        "description": "Deletes the task list with the specified id.\n\n#### Allowed For\n\n* Admins",
         "responses": {
           "204": {
             "description": "No content response"
@@ -25959,6 +25959,60 @@
             "description": "No content response"
           }
         }
+      }
+    },
+    "/api/v2/task_lists/{task_list_id}/wont_do": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/TaskListId"
+        }
+      ],
+      "post": {
+        "operationId": "MarkTaskListWontDo",
+        "tags": [
+          "Task Lists"
+        ],
+        "summary": "Mark Task List as Won't Do",
+        "description": "Marks the task list with the specified id as Won't do. Use this when a task list no longer applies to the ticket but you want to keep a record of it, instead of [deleting it](#delete-task-list).\n\nA task list that's marked as Won't do:\n\n* Has a `status` of `wont_do`. The response also includes `wont_do`, `wont_do_at`, and `wont_do_reason`.\n* Is read-only. You can't update the task list or its task items.\n* Doesn't block the ticket from being solved, even if the task list is required.\n* Doesn't count toward the account's task list limit for the ticket, so marking a task list as Won't do frees a slot for another task list.\n\nA ticket can have up to 10 task lists that are marked as Won't do. The task list can be marked as Won't do whether or not its tasks are complete. Requests return a 422 error if the `reason` is missing, blank, or too long, the task list is already marked as Won't do, the ticket is closed or archived, or the ticket already has the maximum number of Won't do task lists.\n\n#### Allowed For\n\n* Agents who can edit the ticket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskListWontDoRequest"
+              },
+              "examples": {
+                "default": {
+                  "$ref": "#/components/examples/TaskListWontDoRequestExample"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskListInstanceResponse"
+                },
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/TaskListWontDoResponseExample"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "tickets:write"
+            ]
+          }
+        ]
       }
     },
     "/api/v2/ticket_audits": {
@@ -70656,12 +70710,23 @@
           },
           "is_required": {
             "type": "boolean",
-            "description": "Whether the task list is required. If true, the ticket can't be solved until all tasks are complete.",
+            "description": "Whether the task list is required. If true, the ticket can't be solved until all tasks are complete. Required task lists that are marked as Won't do don't block the ticket from being solved.",
             "readOnly": true
           },
           "name": {
             "type": "string",
             "description": "The name of the task list"
+          },
+          "status": {
+            "type": "string",
+            "description": "The status of the task list",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "done",
+              "wont_do"
+            ],
+            "readOnly": true
           },
           "task_count": {
             "type": "integer",
@@ -70678,6 +70743,22 @@
             "format": "date-time",
             "description": "The time the task list was last updated",
             "readOnly": true
+          },
+          "wont_do": {
+            "type": "boolean",
+            "description": "Indicates that the task list is marked as Won't do. Returned only when `status` is `wont_do`",
+            "readOnly": true
+          },
+          "wont_do_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time the task list was marked as Won't do. Returned only when `status` is `wont_do`",
+            "readOnly": true
+          },
+          "wont_do_reason": {
+            "type": "string",
+            "description": "The reason the task list was marked as Won't do. Returned only when `status` is `wont_do`",
+            "readOnly": true
           }
         },
         "example": {
@@ -70687,6 +70768,7 @@
           "is_completed": false,
           "is_required": false,
           "name": "Custom follow-up checklist",
+          "status": "in_progress",
           "task_count": 2,
           "ticket_id": "1",
           "updated_at": "2025-08-06T17:09:15Z"
@@ -70738,12 +70820,23 @@
           },
           "is_required": {
             "type": "boolean",
-            "description": "Whether the task list is required. If true, the ticket can't be solved until all tasks are completed.",
+            "description": "Whether the task list is required. If true, the ticket can't be solved until all tasks are completed. Required task lists that are marked as Won't do don't block the ticket from being solved.",
             "readOnly": true
           },
           "name": {
             "type": "string",
             "description": "The name of the task list. Required when creating a custom task list (without a template)."
+          },
+          "status": {
+            "type": "string",
+            "description": "The status of the task list",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "done",
+              "wont_do"
+            ],
+            "readOnly": true
           },
           "task_count": {
             "type": "integer",
@@ -70766,6 +70859,22 @@
             "format": "date-time",
             "description": "The time the task list was last updated",
             "readOnly": true
+          },
+          "wont_do": {
+            "type": "boolean",
+            "description": "Indicates that the task list is marked as Won't do. Returned only when `status` is `wont_do`",
+            "readOnly": true
+          },
+          "wont_do_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time the task list was marked as Won't do. Returned only when `status` is `wont_do`",
+            "readOnly": true
+          },
+          "wont_do_reason": {
+            "type": "string",
+            "description": "The reason the task list was marked as Won't do. Returned only when `status` is `wont_do`",
+            "readOnly": true
           }
         },
         "example": {
@@ -70774,6 +70883,7 @@
           "id": "01KFGZJGMQ3NA9DNX34Y5YGGYM",
           "is_required": false,
           "name": "Onboarding checklist",
+          "status": "not_started",
           "task_count": 2,
           "task_list_template_id": "01K205PG0J2ET0B8AFHA106C1E",
           "ticket_id": "1",
@@ -71073,6 +71183,19 @@
             "description": "The error class. `RecordInvalid` for task list validation failures"
           }
         }
+      },
+      "TaskListWontDoRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "The reason the task list is being marked as Won't do. Required and can't be blank. Leading and trailing whitespace is removed. Maximum 1000 characters",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "TaskObject": {
         "type": "object",
@@ -96932,6 +97055,7 @@
               "id": "01K3KVF23JWZ5M98BJBQHENYZ9",
               "is_required": false,
               "name": "Onboarding checklist",
+              "status": "not_started",
               "task_count": 2,
               "task_list_template_id": "01K205PG0J2ET0B8AFHA106C1E",
               "ticket_id": "1",
@@ -96943,6 +97067,7 @@
               "id": "01KFGZJGMQ3NA9DNX34Y5YGGYM",
               "is_required": false,
               "name": "Equipment handover",
+              "status": "not_started",
               "task_count": 3,
               "task_list_template_id": null,
               "ticket_id": "1",
@@ -96966,6 +97091,7 @@
             "id": "01K3KVF23JWZ5M98BJBQHENYZ9",
             "is_required": false,
             "name": "Onboarding checklist",
+            "status": "not_started",
             "task_count": 2,
             "task_list_template_id": "01K205PG0J2ET0B8AFHA106C1E",
             "ticket_id": "1",
@@ -96990,6 +97116,7 @@
             "is_completed": false,
             "is_required": false,
             "name": "Custom follow-up checklist",
+            "status": "in_progress",
             "task_count": 2,
             "ticket_id": "1",
             "updated_at": "2025-08-06T17:09:15Z"
@@ -97013,6 +97140,7 @@
             "is_completed": false,
             "is_required": false,
             "name": "Updated checklist name",
+            "status": "in_progress",
             "task_count": 2,
             "ticket_id": "1",
             "updated_at": "2025-08-06T17:15:00Z"
@@ -97157,6 +97285,28 @@
               "url": "https://{subdomain}.zendesk.com/api/v2/task_list_templates/01K3KV7834EFJPHQC2VFXKSYGN.json"
             }
           ]
+        }
+      },
+      "TaskListWontDoRequestExample": {
+        "value": {
+          "reason": "The customer no longer needs the equipment"
+        }
+      },
+      "TaskListWontDoResponseExample": {
+        "value": {
+          "task_list": {
+            "created_at": "2025-08-06T17:08:40Z",
+            "description": "Issue and register the laptop, phone, and access badge.",
+            "id": "01KFGZJGMQ3NA9DNX34Y5YGGYM",
+            "is_completed": false,
+            "is_required": false,
+            "name": "Equipment handover",
+            "status": "wont_do",
+            "updated_at": "2025-08-07T10:22:31Z",
+            "wont_do": true,
+            "wont_do_at": "2025-08-07T10:22:31Z",
+            "wont_do_reason": "The customer no longer needs the equipment"
+          }
         }
       },
       "TaskObjectLinkCreateRequestExample": {
