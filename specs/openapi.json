@@ -241,6 +241,9 @@
       "name": "Users"
     },
     {
+      "name": "User Separation"
+    },
+    {
       "name": "User suspensions"
     },
     {
@@ -1476,7 +1479,7 @@
           "Approval Requests"
         ],
         "summary": "Create Approval Attachment Upload",
-        "description": "Stages a file for later attachment to an approval request and returns a single-use\ntoken. The file is not attached until the token is redeemed: pass it in the\n`approval_attachment_tokens` array of [Create Approval Request](/api-reference/ticketing/approvals/create_approval_request)\nto attach the staged file when the approval request is created.\n\n#### Staged token semantics\n\n* The token is single-use and expires 24 hours after staging.\n* Only the user who staged the upload can redeem the token.\n* An approval request accepts at most five attachments.\n\n#### Promoting the upload\n\nPass `promote=true` to promote the upload immediately instead of leaving it\nstaged. The response then includes a `promoted_attachment_id`: the permanent\nidentifier of the promoted file, for callers that reference the file before\nthe approval request exists (for example, an automation configured ahead of\nits run). The token remains redeemable at creation time.\n\n#### Request formats\n\n**Multipart form data**: send the file as the `uploaded_data` form field.\n\n**Raw binary body**: send the file bytes as the request body with a\nrecognized MIME `Content-Type` header and the file name in the `filename`\nquery parameter.\n\n#### Allowed For\n\n* Agents\n",
+        "description": "Stages a file for later attachment to an approval request and returns a single-use\ntoken. The file is not attached until the token is redeemed: pass it in the\n`approval_attachment_tokens` array of [Create Approval Request](/api-reference/ticketing/approvals/create_approval_request)\nto attach the staged file when the approval request is created.\n\n#### Staged token semantics\n\n* The token is single-use and expires 24 hours after staging.\n* Only the user who staged the upload can redeem the token.\n* An approval request accepts at most five attachments.\n\n#### Request formats\n\n**Multipart form data**: Sends the file as the `uploaded_data` form field.\n\n**Raw binary body**: Sends the file bytes as the request body with a\nrecognized MIME `Content-Type` header and the file name in the `filename`\nquery parameter.\n\n#### Allowed For\n\n* Agents\n",
         "parameters": [
           {
             "name": "filename",
@@ -1486,14 +1489,6 @@
               "type": "string"
             },
             "example": "offer_letter.pdf"
-          },
-          {
-            "name": "promote",
-            "in": "query",
-            "description": "Whether to promote the upload immediately. When true, the response includes the permanent promoted_attachment_id.",
-            "schema": {
-              "type": "boolean"
-            }
           }
         ],
         "requestBody": {
@@ -1952,7 +1947,7 @@
           "Approval Requests"
         ],
         "summary": "List Approval Requests",
-        "description": "Lists all approval requests for the current account with optional filtering by status and assignee.\n\n#### Allowed For\n\n* Admins\n\n#### Query Parameters\n\n| Name                      | Type   | Description\n|---------------------------|--------|--------------------------------------------------------------------------------------------\n| filter[status]            | string | Filter by a comma-separated list of one or more approval statuses. Values: active, approved, rejected, withdrawn. Case-insensitive\n| filter[assignee_user_id]  | string | Filter by a comma-separated list of assigned user ids. Maximum 100 ids\n| filter[assignee_group_id] | string | Filter by a comma-separated list of assigned group ids. Maximum 100 ids\n| include                   | string | Comma-separated list of extra fields to sideload. Supports `deeplinks` — adds a `deeplink` field to each approval request, resolving to that request's agent-facing or Help Center decision page. Omitting `include` leaves the response unchanged.\n\n`include=deeplinks` requires the `approvals_api_parity` feature to be enabled for the account. When it isn't, `include=deeplinks` is silently ignored: no `deeplink` field is added, and the rest of the response is unaffected.\n\n#### Filtering Logic\n\n- When multiple values are provided for a filter, `or` logic is used. For example, `filter[status]=active,approved` is evaluated as `status=active OR status=approved`.\n- If multiple filters are applied to a single request, `AND` logic is used. For example, `filter[status]=active AND filter[assignee_user_id]=123`.\n- Each filter parameter supports a maximum 100 values.\n- Numeric ids must be valid integers.\n\n#### Pagination\n\nThis endpoint supports cursor-based pagination. Use `after_cursor` and `before_cursor` parameters to navigate through results.\n",
+        "description": "Lists all approval requests for the current account with optional filtering by status, assignee, and ticket.\n\n#### Allowed For\n\n* Admins\n\n#### Query Parameters\n\n| Name                      | Type   | Description\n|---------------------------|--------|--------------------------------------------------------------------------------------------\n| filter[status]            | string | Filter by a comma-separated list of one or more approval statuses. Values: active, approved, rejected, withdrawn. Case-insensitive\n| filter[assignee_user_id]  | string | Filter by a comma-separated list of assigned user ids. Maximum 100 ids\n| filter[assignee_group_id] | string | Filter by a comma-separated list of assigned group ids. Maximum 100 ids\n| filter[ticket_id]         | string | Filter by a comma-separated list of ticket ids. Maximum 100 ids\n| include                   | string | Comma-separated list of extra fields to sideload. Supports `deeplinks` — adds a `deeplink` field to each approval request, resolving to that request's agent-facing or Help Center decision page. Omitting `include` leaves the response unchanged.\n\n`include=deeplinks` requires the `approvals_api_parity` feature to be enabled for the account. When it isn't, `include=deeplinks` is silently ignored: no `deeplink` field is added, and the rest of the response is unaffected.\n\n#### Filtering Logic\n\n- When multiple values are provided for a filter, `or` logic is used. For example, `filter[status]=active,approved` is evaluated as `status=active OR status=approved`.\n- If multiple filters are applied to a single request, `AND` logic is used. For example, `filter[status]=active AND filter[assignee_user_id]=123`.\n- Each filter parameter supports a maximum 100 values.\n- Numeric ids must be valid integers.\n\n#### Pagination\n\nThis endpoint supports cursor-based pagination. Use `after_cursor` and `before_cursor` parameters to navigate through results.\n",
         "parameters": [
           {
             "name": "filter[status]",
@@ -2004,6 +1999,24 @@
               },
               "single": {
                 "summary": "Single group id",
+                "value": "12345"
+              }
+            }
+          },
+          {
+            "name": "filter[ticket_id]",
+            "in": "query",
+            "description": "Filter by a comma-separated list of ticket ids. Maximum 100 ids.",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "multiple": {
+                "summary": "Multiple ticket ids",
+                "value": "123,456,789"
+              },
+              "single": {
+                "summary": "Single ticket id",
                 "value": "12345"
               }
             }
@@ -2095,7 +2108,7 @@
           "Approval Requests"
         ],
         "summary": "Create Approval Request",
-        "description": "Creates one or more approval requests for a ticket.\n\nWhen manual approval requests are turned off for the account, approval requests can still be created through this API. Approval requests created by the API have a `Sent by` value of `API`.\n\n#### Allowed For\n\n* System users (flowstate)\n* Agents\n\n#### Single approval request\n\nTo create a single approval request, supply a top-level `assignee_user_id` or `assignee_group_id`. This is helpful when only one approval is required or approvals need to be received in a specific order.\n\nThe response returns the created request under the\n`approval_request` key. See the **Example body** and **Example response(s)**\nsections below for the single-request request and response shapes.\n\n#### Parallel approval requests\n\nTo create multiple approval requests at once, for the approvers to review and respond to in parallel, supply an `approval_requests` array. The approval request's `subject` and `message` are set once at the top level and apply to every individual approval request in the array.\n\nThe approval requests are created atomically as an array under the `approval_requests` key, and all share the same `approval_workflow_instance_id`. If any of the approval request entries are invalid, none of the requests are created. To avoid invalid entries, do the following:\n\n * Specify exactly one `assignee_user_id` or `assignee_group_id` for each entry in the `approval_requests` array.\n * Make sure you don't combine a top-level `assignee_user_id` or `assignee_group_id` with the\n  `approval_requests` array. Doing so returns a `422`.\n\nExample request:\n\n```bash\ncurl https://{subdomain}.zendesk.com/api/v2/approval_requests \\\n  -H \"Content-Type: application/json\" -X POST \\\n  -d '{\"ticket_id\": 123, \"subject\": \"Budget Approval\", \"message\": \"Please approve the Q1 budget\", \"approval_requests\": [{\"assignee_user_id\": 101}, {\"assignee_group_id\": 202}]}' \\\n  -v -u {email_address}/token:{api_token}\n```\n\nExample response:\n\n```json\n{\n  \"approval_requests\": [\n    {\n      \"id\": \"01KFP3S9EVXF9CKAYY080NV98C\",\n      \"approval_workflow_instance_id\": \"01KFP3S9EVXF9CKAYY080NV98D\",\n      \"subject\": \"Budget Approval\",\n      \"message\": \"Please approve the Q1 budget\",\n      \"status\": \"active\",\n      \"created_at\": \"2026-01-23T19:02:36Z\",\n      \"created_by_id\": 789,\n      \"assignee_user_id\": 101,\n      \"assignee_group_id\": null,\n      \"ticket_id\": 123,\n      \"origination_type\": \"API_ORIGINATION\"\n    },\n    {\n      \"id\": \"01KFP3S9EVXF9CKAYY080NV98E\",\n      \"approval_workflow_instance_id\": \"01KFP3S9EVXF9CKAYY080NV98D\",\n      \"subject\": \"Budget Approval\",\n      \"message\": \"Please approve the Q1 budget\",\n      \"status\": \"active\",\n      \"created_at\": \"2026-01-23T19:02:36Z\",\n      \"created_by_id\": 789,\n      \"assignee_user_id\": null,\n      \"assignee_group_id\": 202,\n      \"ticket_id\": 123,\n      \"origination_type\": \"API_ORIGINATION\"\n    }\n  ]\n}\n```\n",
+        "description": "Creates one or more approval requests for a ticket.\n\nWhen manual approval requests are turned off for the account, approval requests can still be created through this API. Approval requests created by the API have a `Sent by` value of `API`.\n\n#### Allowed For\n\n* System users (flowstate)\n* Agents\n\n#### Attachments\n\nTo create the request with files attached, first stage each file with\n[Create Approval Attachment Upload](/api-reference/ticketing/approvals/create_approval_attachment_upload)\nand pass the returned tokens in `approval_attachment_tokens`. Tokens are single-use,\nexpire after 24 hours, and can only be redeemed by the user who staged them. An approval request can have a maximum of five attachments.\n\n#### Single approval request\n\nTo create a single approval request, supply a top-level `assignee_user_id` or `assignee_group_id`. This is helpful when only one approval is required or approvals need to be received in a specific order.\n\nThe response returns the created request under the\n`approval_request` key. See the **Example body** and **Example response(s)**\nsections below for the single-request request and response shapes.\n\n#### Parallel approval requests\n\nTo create multiple approval requests at once, for the approvers to review and respond to in parallel, supply an `approval_requests` array. The approval request's `subject` and `message` are set once at the top level and apply to every individual approval request in the array.\n\nThe approval requests are created atomically as an array under the `approval_requests` key, and all share the same `approval_workflow_instance_id`. If any of the approval request entries are invalid, none of the requests are created. To avoid invalid entries, do the following:\n\n * Specify exactly one `assignee_user_id` or `assignee_group_id` for each entry in the `approval_requests` array.\n * Make sure you don't combine a top-level `assignee_user_id` or `assignee_group_id` with the\n  `approval_requests` array. Doing so returns a `422`.\n\nExample request:\n\n```bash\ncurl https://{subdomain}.zendesk.com/api/v2/approval_requests \\\n  -H \"Content-Type: application/json\" -X POST \\\n  -d '{\"ticket_id\": 123, \"subject\": \"Budget Approval\", \"message\": \"Please approve the Q1 budget\", \"approval_requests\": [{\"assignee_user_id\": 101}, {\"assignee_group_id\": 202}]}' \\\n  -v -u {email_address}/token:{api_token}\n```\n\nExample response:\n\n```json\n{\n  \"approval_requests\": [\n    {\n      \"id\": \"01KFP3S9EVXF9CKAYY080NV98C\",\n      \"approval_workflow_instance_id\": \"01KFP3S9EVXF9CKAYY080NV98D\",\n      \"subject\": \"Budget Approval\",\n      \"message\": \"Please approve the Q1 budget\",\n      \"status\": \"active\",\n      \"created_at\": \"2026-01-23T19:02:36Z\",\n      \"created_by_id\": 789,\n      \"assignee_user_id\": 101,\n      \"assignee_group_id\": null,\n      \"ticket_id\": 123,\n      \"origination_type\": \"API_ORIGINATION\"\n    },\n    {\n      \"id\": \"01KFP3S9EVXF9CKAYY080NV98E\",\n      \"approval_workflow_instance_id\": \"01KFP3S9EVXF9CKAYY080NV98D\",\n      \"subject\": \"Budget Approval\",\n      \"message\": \"Please approve the Q1 budget\",\n      \"status\": \"active\",\n      \"created_at\": \"2026-01-23T19:02:36Z\",\n      \"created_by_id\": 789,\n      \"assignee_user_id\": null,\n      \"assignee_group_id\": 202,\n      \"ticket_id\": 123,\n      \"origination_type\": \"API_ORIGINATION\"\n    }\n  ]\n}\n```\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -2153,6 +2166,146 @@
                 }
               }
             }
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "write"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v2/approval_requests/{approval_request_id}/attachments": {
+      "get": {
+        "operationId": "ListApprovalRequestAttachments",
+        "tags": [
+          "Approval Requests"
+        ],
+        "summary": "List Approval Request Attachments",
+        "description": "Lists the attachments on an approval request.\n\n#### Allowed For\n\n* Agents\n* End users (when they are the assigned approver for the request)\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApprovalRequestIdParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequestAttachmentsListResponse"
+                },
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/ApprovalRequestAttachmentsListResponseExample"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "read"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "AddApprovalRequestAttachments",
+        "tags": [
+          "Approval Requests"
+        ],
+        "summary": "Add Approval Request Attachments",
+        "description": "Attaches staged files to an approval request that is still pending a response.\n\nFirst stage each file with [Create Approval Attachment Upload](/api-reference/ticketing/approvals/create_approval_attachment_upload)\nto get single-use tokens, then pass them in `approval_attachment_tokens`. If the application fails to be added, it can be retried with a fresh token.\n\n#### Rules\n\n* Only the approval request's creator or the ticket's assignee can add attachments.\n* The request must still be pending (not yet approved, rejected, or withdrawn); decided requests are frozen (409).\n* An approval request accepts at most five attachments.\n* All tokens are claimed or none are: an invalid, expired, or already-used token\n  fails the whole request.\n\n#### Allowed For\n\n* Agents\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApprovalRequestIdParam"
+          }
+        ],
+        "requestBody": {
+          "description": "Staged upload tokens to claim and attach.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalRequestAttachmentCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created. Returns the approval request's full attachment list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequestAttachmentsListResponse"
+                },
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/ApprovalRequestAttachmentsListResponseExample"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - the caller is not the request's creator or the ticket's assignee"
+          },
+          "409": {
+            "description": "Conflict - the approval request has been decided and its attachments are frozen"
+          },
+          "422": {
+            "description": "Unprocessable Entity - a token is invalid, expired, already used, or staged by another user"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "write"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v2/approval_requests/{approval_request_id}/attachments/{id}": {
+      "delete": {
+        "operationId": "DestroyApprovalRequestAttachment",
+        "tags": [
+          "Approval Requests"
+        ],
+        "summary": "Remove an Approval Request Attachment",
+        "description": "Removes an attachment from a pending approval request. Removal is audited,\nnever silent. Repeating a remove returns a stable 404.\n\n#### Rules\n\n* Only the approval request's creator or the ticket's assignee can remove attachments.\n* The request must still be pending (not yet approved, rejected, or withdrawn); decided requests are frozen (409).\n\n#### Allowed For\n\n* Agents\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApprovalRequestIdParam"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the attachment to remove",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "403": {
+            "description": "Forbidden - the caller is not the request's creator or the ticket's assignee"
+          },
+          "404": {
+            "description": "Not Found - the attachment does not exist or was already removed"
+          },
+          "409": {
+            "description": "Conflict - the approval request has been decided and its attachments are frozen"
           }
         },
         "security": [
@@ -4766,6 +4919,24 @@
             ]
           }
         ]
+      },
+      "put": {
+        "operationId": "UpdateBrandUserMigration",
+        "tags": [
+          "Brand User Migrations",
+          "Brands"
+        ],
+        "summary": "Update Brand User Migration (removed)",
+        "description": "This operation no longer changes a brand user migration to the validating status.",
+        "responses": {
+          "404": {
+            "description": "This operation is no longer served by Classic through the public ingress."
+          },
+          "410": {
+            "description": "This operation has been removed. Returned for in-mesh requests."
+          }
+        },
+        "deprecated": true
       }
     },
     "/api/v2/brands/{brand_id}/user_migrations/{migration_id}/users": {
@@ -7748,7 +7919,7 @@
           "Custom Object Permissions"
         ],
         "summary": "Update Permission Policy",
-        "description": "Updates a permission policy for a specific role on a custom object.\nDefine what actions (create, read, update, delete) the role can perform and optionally specify access rules.\n\nFor the `anonymous` policy, only the `read` scope can be set: `records.read.allowed` turns anonymous read access on or off, and `rule_id` has no effect. Allowing a write scope returns `400 Bad Request`. See [Anonymous Access](/api-reference/custom-data/custom-objects/custom_object_permissions/#anonymous-access).\n\nWhile anonymous reads are allowed, every role has object-level read access, but read access rules still limit the records that each role, and anonymous users through the `end-user` policy, can read. A request that changes the `read` scope of any other policy returns `422 Unprocessable Entity`.\n\nWhile anonymous reads are allowed, allowing a write scope on a policy other than `anonymous` also grants that policy full read access if its `read` scope doesn't allow it. A full write scope replaces a rule-scoped read with full read. The read access stays if you later remove the write scopes or turn off anonymous access.\n\n#### Allowed For\n* Admins\n",
+        "description": "Updates a permission policy for a specific role on a custom object.\nDefine what actions (create, read, update, delete) the role can perform and optionally specify access rules.\n\nFor the `anonymous` policy, only the `read` scope can be set: `records.read.allowed` turns anonymous read access on or off, and `records.read.rule_id` limits it to the records that match an access rule. Without a rule, anonymous users can read every record. The rule can't have conditions on the signed-in user, brand, or organization. A request that allows a write scope returns **400 Bad Request**. A request that assigns a rule that can't be assigned returns **422 Unprocessable Entity**. See [Anonymous Access](/api-reference/custom-data/custom-objects/custom_object_permissions/#anonymous-access).\n\nWhile anonymous reads are allowed, every role has object-level read access. With full view access (no rule on the `anonymous` policy), a request that changes the `read` scope of any other policy returns `422 Unprocessable Entity`, because it would have no effect. With limited view access, the `read` scope of other policies still applies.\n\nWhile anonymous reads are allowed, allowing a write scope on a policy other than `anonymous` also grants that policy full read access if its `read` scope doesn't allow it. A full write scope replaces a rule-scoped read with full read. The read access stays if you later remove the write scopes or turn off anonymous access.\n\n#### Allowed For\n* Admins\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/CustomObjectKey"
@@ -7799,7 +7970,7 @@
             "description": "Bad Request. For example, a write scope was allowed on the `anonymous` policy."
           },
           "422": {
-            "description": "Unprocessable Entity. The `read` scope of a policy other than `anonymous` can't be changed while anonymous reads are allowed."
+            "description": "Unprocessable Entity. Returned in the following cases:\n\n* The `read` scope of a policy other than `anonymous` was changed while anonymous reads are allowed with full view access.\n* The rule set on the `anonymous` policy can't be assigned. The response body includes `title`, `message`, and `description` properties that explain why the rule can't be assigned. For example, the rule might have conditions on the signed-in user, brand, or organization, or belong to a different custom object. Alternatively, the object might inherit its record access from a parent."
           }
         },
         "security": [
@@ -8782,206 +8953,6 @@
           },
           "401": {
             "description": "Unauthorized. Returned to an anonymous caller; this endpoint doesn't allow anonymous access."
-          }
-        },
-        "security": [
-          {
-            "oauth2": [
-              "read"
-            ]
-          },
-          {
-            "basicAuth": []
-          }
-        ]
-      }
-    },
-    "/api/v2/custom_objects/{custom_object_key}/records/search": {
-      "get": {
-        "operationId": "SearchCustomObjectRecords",
-        "tags": [
-          "Custom Object Records"
-        ],
-        "summary": "Search Custom Object Records",
-        "description": "Returns an array of custom object records where the search query matches the values in Text Fields, Multi Line Text fields, and RegExp fields. To find records in other fields, use the [Filtered Search API](/api-reference/custom-data/custom-objects/custom_object_records/#filtered-search-of-custom-object-records) endpoint.\n\nIf the object has a parent field with `cascade_permissions_enabled`, non-admin agents receive a `403 Forbidden` response. Use the [Filtered Search endpoint](/api-reference/custom-data/custom-objects/custom_object_records/#filtered-search-of-custom-object-records) with a filter on the parent field instead.\n\n#### Pagination\n\n* [Cursor pagination](/api-reference/introduction/pagination/#cursor-pagination) only.\n* Returns the records sorted by relevancy with page limits. Without a `sort` parameter, only the first 10,000 records are returned. With a `sort` parameter, all records are returned.\n#### Allowed For\n* Agents\n* End users (when an admin [configures](https://support.zendesk.com/hc/en-us/articles/6034260247066) the custom object to be accessible to end users)\n* Anonymous users (when an admin [allows anonymous access](/api-reference/custom-data/custom-objects/custom_object_records/#anonymous-access) for the custom object)",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/CustomObjectKey"
-          },
-          {
-            "name": "query",
-            "in": "query",
-            "description": "The query parameter is used to search text-based fields for records that match specific query terms.\nThe query can be multiple words or numbers. Every record that matches the beginning of any word or number in the query string is returned.<br/><br/>\n\nFuzzy search is supported for the following text-based field types: Text fields, Multi Line Text fields, and RegExp fields.<br/><br/>\n\nFor example, you might want to search for records related to Tesla vehicles: `query=Tesla`. In this example the API would return every record for the given custom object where any of the supported text fields contain the word 'Tesla'.<br/><br/>\n\nYou can include multiple words or numbers in your search. For example: `query=Tesla Honda 2020`. This search phrase would be URL encoded as `query=Tesla%20Honda%202020` and return every record for the custom object for which any of the supported text fields contained 'Tesla', 'Honda', or '2020'.\n",
-            "schema": {
-              "type": "string"
-            },
-            "example": "jdoe"
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "description": "One of `name`, `created_at`, `updated_at`, `-name`, `-created_at`, or `-updated_at`. The `-` denotes the sort will be descending. Defaults to sorting by relevance.\n",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page[before]",
-            "in": "query",
-            "description": "A [pagination cursor](/documentation/api-basics/pagination/paginating-through-lists-using-cursor-pagination) that tells the endpoint which page to start on. It should be a `meta.before_cursor` value from a previous request. Note: `page[before]` and `page[after]` can't be used together in the same request.\n",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page[after]",
-            "in": "query",
-            "description": "A [pagination cursor](/documentation/api-basics/pagination/paginating-through-lists-using-cursor-pagination) that tells the endpoint which page to start on. It should be a `meta.after_cursor` value from a previous request. Note: `page[before]` and `page[after]` can't be used together in the same request.\n",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page[size]",
-            "in": "query",
-            "description": "Specifies how many records should be returned in the response. You can specify up to 100 records per page.\n",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomObjectRecordsResponse"
-                },
-                "examples": {
-                  "default": {
-                    "$ref": "#/components/examples/CustomObjectRecordsSearchResponseExample"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized. Returned to an anonymous caller when anonymous access isn't allowed for the custom object."
-          },
-          "429": {
-            "description": "Too Many Requests. Returned to an anonymous caller that exceeds the request limit for its IP address."
-          }
-        },
-        "security": [
-          {
-            "oauth2": [
-              "read"
-            ]
-          },
-          {
-            "basicAuth": []
-          }
-        ]
-      },
-      "post": {
-        "operationId": "FilteredSearchCustomObjectRecords",
-        "tags": [
-          "Custom Object Records"
-        ],
-        "summary": "Filtered Search of Custom Object Records",
-        "description": "Returns an array of custom object records that meet the search and filter criteria. For simple searches limited to only text fields and no complex logic, use the [Search Custom Object Records API](/api-reference/custom-data/custom-objects/custom_object_records/#search-custom-object-records) endpoint.\n\nIf the object has a parent field with `cascade_permissions_enabled`, non-admin agents must include a filter on the parent field (for example, `\"custom_object_fields.parent_field_key\": { \"$eq\": \"parent_record_id\" }`). Requests without a parent filter return `403 Forbidden`.\n\nFilters can contain either an individual [comparison object](#comparison-object) or an array of filter expressions within logical namespaces. Filter expressions can themselves be either comparison objects or `$and` / `$or` groups, so logical operators can be nested to build complex Boolean queries.\n\nA filter is a JSON object that has the following properties:\n\n| Name      | Type   | Required | Description\n| --------- | ------ | -------- | -----------\n| ATTRIBUTE | object | no       | A [comparison object](#comparison-object) specifying an attribute value condition to be met for records to match.<br/><br/>Examples are marked below.\n| $and      | array  | no       | Array of filter expressions combined with logical AND. Each element may be a comparison object or a nested `$and` / `$or` group.\n| $or       | array  | no       | Array of filter expressions combined with logical OR. Each element may be a comparison object or a nested `$and` / `$or` group.\n\nLimits for nested `$and` / `$or` groups:\n\n* Maximum nesting depth: `5` (outermost `$and` / `$or` counts as level 1). Exceeding it returns `422 Invalid Condition`.\n* Attribute keys cannot share a level with `$and` / `$or` once the payload contains any `$and` / `$or` nested inside another `$and` / `$or`. The request returns `422 Invalid Condition`; wrap the attribute inside the group instead.\n\n##### Examples\n\n```js\n{\n  \"filter\": {\n    \"custom_object_fields.field_key\": { \"$eq\": \"value\" } // ATTRIBUTE\n  }\n}\n```\n\n```js\n{\n  \"filter\": {\n    \"$or\": [\n      { \"custom_object_fields.field_key\": { \"$eq\": \"value\" } }, // ATTRIBUTE\n      { \"external_id\": { \"$eq\": \"Record123\" } } // ATTRIBUTE\n    ]\n  }\n}\n```\n\n```js\n// Nested $and / $or\n{\n  \"filter\": {\n    \"$and\": [\n      { \"custom_object_fields.contract_term_months\": { \"$gt\": 5 } },\n      {\n        \"$or\": [\n          { \"custom_object_fields.status\": { \"$eq\": \"active\" } },\n          { \"custom_object_fields.status\": { \"$eq\": \"pending\" } }\n        ]\n      }\n    ]\n  }\n}\n```\n\n#### Comparison Object\n\nA comparison object defines a condition a record must meet to be considered a match. The condition is based on an attribute value or object type.\n\nA comparison object is a JSON object that has the following properties:\n\n| Name      | Type          | Required | Description\n| --------- | ------------- | -------- | -----------\n| FIELD_KEY | string        | yes      | When filtering on a custom field, they must be namedspaced with `custom_object_fields.`. ex. `custom_object_fields.field_key`<br/><br/>When filtering on a standard field, no namespace is required. The following fields are considered standard: `created_at`, `updated_at`, `created_by_user`, `updated_by_user`, `name`, `external_id`\n| OPERATOR  | string        | yes      | [Supported operators](/documentation/custom-data/v2/searching-custom-object-records/) vary by the value's data type\n| VALUE     | string, array | yes      | The value you're filtering for\n\n* Date values should be in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.\n\n#### Pagination\n\n* [Cursor pagination](/api-reference/introduction/pagination/#cursor-pagination) only.\n* Returns the records sorted by relevancy with page limits. Without a `sort` parameter, only the first 10,000 records are returned. With a `sort` parameter, all records are returned.\n\n#### Allowed For\n\n* Agents\n* End users (when an admin [configures](https://support.zendesk.com/hc/en-us/articles/6034260247066) the custom object to be accessible to end users)\n* Anonymous users (when an admin [allows anonymous access](/api-reference/custom-data/custom-objects/custom_object_records/#anonymous-access) for the custom object)",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/CustomObjectKey"
-          },
-          {
-            "name": "query",
-            "in": "query",
-            "description": "The query parameter is used to search text-based fields for records that match specific query terms.\nThe query can be multiple words or numbers. Every record that matches the beginning of any word or number in the query string is returned.<br/><br/>\n\nFuzzy search is supported for the following text-based field types: Text fields, Multi Line Text fields, and RegExp fields.<br/><br/>\n\nFor example, you might want to search for records related to Tesla vehicles: `query=Tesla`. In this example the API would return every record for the given custom object where any of the supported text fields contain the word 'Tesla'.<br/><br/>\n\nYou can include multiple words or numbers in your search. For example: `query=Tesla Honda 2020`. This search phrase would be URL encoded as `query=Tesla%20Honda%202020` and return every record for the custom object for which any of the supported text fields contained 'Tesla', 'Honda', or '2020'.\n",
-            "schema": {
-              "type": "string"
-            },
-            "example": "jdoe"
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "description": "One of \"name\", \"created_at\", \"updated_at\", \"-name\", \"-created_at\", or \"-updated_at\". The \"-\" denotes the sort will be descending. Defaults to sorting by relevance.\n",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page[before]",
-            "in": "query",
-            "description": "A [pagination cursor](/documentation/api-basics/pagination/paginating-through-lists-using-cursor-pagination) that tells the endpoint which page to start on. It should be a `meta.before_cursor` value from a previous request. Note: `page[before]` and `page[after]` can't be used together in the same request.\n",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page[after]",
-            "in": "query",
-            "description": "A [pagination cursor](/documentation/api-basics/pagination/paginating-through-lists-using-cursor-pagination) that tells the endpoint which page to start on. It should be a `meta.after_cursor` value from a previous request. Note: `page[before]` and `page[after]` can't be used together in the same request.\n",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page[size]",
-            "in": "query",
-            "description": "Specifies how many records should be returned in the response. You can specify up to 100 records per page.\n",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "anyOf": [
-                  {
-                    "$ref": "#/components/schemas/CustomObjectRecordsFilteredSearchRequestBasic"
-                  },
-                  {
-                    "$ref": "#/components/schemas/CustomObjectRecordsFilteredSearchRequestComplex"
-                  }
-                ]
-              },
-              "examples": {
-                "default": {
-                  "$ref": "#/components/examples/CustomObjectRecordsFilteredSearchRequestExample"
-                },
-                "nested": {
-                  "$ref": "#/components/examples/CustomObjectRecordsFilteredSearchNestedRequestExample"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomObjectRecordsResponse"
-                },
-                "examples": {
-                  "default": {
-                    "$ref": "#/components/examples/CustomObjectRecordsSearchResponseExample"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized. Returned to an anonymous caller when anonymous access isn't allowed for the custom object."
-          },
-          "429": {
-            "description": "Too Many Requests. Returned to an anonymous caller that exceeds the request limit for its IP address."
           }
         },
         "security": [
@@ -16856,7 +16827,7 @@
           "Job Statuses"
         ],
         "summary": "Show Job Status",
-        "description": "Shows the status of a background job. User-migration jobs additionally\nreturn migration preview, execution, or validation results. Existing job\nformats are unchanged. Prefer the polling URL returned when work is accepted,\nand inspect result items as well as the outer job status.\n\n#### Allowed For:\n\n* Agents\n",
+        "description": "Shows the status of a background job.\n\n#### Allowed For:\n\n* Agents\n",
         "responses": {
           "200": {
             "description": "Success Response",
@@ -19545,7 +19516,7 @@
           "Organizations"
         ],
         "summary": "Merge Organization With Another Organization",
-        "description": "Merges two organizations by moving all users, tickets, and domain names from the organization specified by `{organization_id}` to the organization specified by `winner_id`. After the merge:\n\n- The \"losing\" organization will be deleted.\n- Other organization fields and their values will not be carried over to the \"winning\" organization.\n- The merge operation creates an `Organization Merge` record which contains a status indicating the progress of the merge.\n\n**Note**: This operation is irreversible.\n\n#### Merge Statuses\n\n| Status | Description |\n|--------|-------------|\n| new | A job has been queued to merge the two organizations. |\n| in progress | The job to merge the two organizations has started. |\n| error | An error occurred during the merge job. The merge can be retried by repeating the API call. | \n| complete | The merge has been completed successfully. |\n\n#### Allowed For\n\n* Admins\n",
+        "description": "Merges two organizations by moving all users, tickets, and domain names from the organization specified by `{organization_id}` to the organization specified by `winner_id`. After the merge:\n\n- The \"losing\" organization will be deleted.\n- Other organization fields and their values will not be carried over to the \"winning\" organization.\n- The merge operation creates an `Organization Merge` record which contains a status indicating the progress of the merge.\n\nThe response includes the queued merge job under `job_status`, alongside the `organization_merge` record.\n\n**Note**: This operation is irreversible.\n\n#### Merge Statuses\n\n| Status | Description |\n|--------|-------------|\n| new | A job has been queued to merge the two organizations. |\n| in progress | The job to merge the two organizations has started. |\n| error | An error occurred during the merge job. The merge can be retried by repeating the API call. | \n| complete | The merge has been completed successfully. |\n\n#### Allowed For\n\n* Admins\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -19567,11 +19538,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganizationMergeResponse"
+                  "$ref": "#/components/schemas/CreateOrganizationMergeResponse"
                 },
                 "examples": {
                   "default": {
-                    "$ref": "#/components/examples/OrganizationMergeResponseExample"
+                    "$ref": "#/components/examples/CreateOrganizationMergeResponseExample"
                   }
                 }
               }
@@ -32399,6 +32370,14 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "include_permissions",
+            "in": "query",
+            "description": "If true, each field in the response includes its `permissions` object, as returned by Show User Field. Only\nhonored for admins on accounts with custom user field permissions; ignored otherwise\n",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -33177,7 +33156,7 @@
             }
           },
           "422": {
-            "description": "User validation failed or the requested cross-scope move is ineligible",
+            "description": "User validation failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -33377,11 +33356,11 @@
       "post": {
         "operationId": "CloneUser",
         "tags": [
-          "Users",
+          "User Separation",
           "Brand User Migrations"
         ],
         "summary": "Clone User into a Separated Brand",
-        "description": "Creates a user in the brand selected by `user.separation` and moves that\nbrand's ticket references from the source to the new user. The source stays\nin its original scope; references for other brands remain with it.\n\nThe source must be an active end user in account scope or another brand's\nscope. The destination must be an active brand currently accepting users\ninto its separated scope. Cloning into account scope or the source's own\nscope is not supported. Ticket-sharing users cannot be cloned. Matching\nidentities or external IDs already owned in the destination scope cause\nrejection; use Merge or Move References to reuse an existing user.\n\nNo brand interactions are required. This explicitly chosen action can\ntherefore preserve a source that the brand-run migration would update or\nignore. No brand migration run or `migration_id` is required.\n\nReturns HTTP 200 with a `brand_user_migration`, a null `migration_id`, and\nnested `job_status`. Work runs asynchronously. Poll the returned URL with\nthe global OAuth `read` scope. The completed job's `results` is a single\nobject, not an array; inspect `success` and `status`. A successful result's\n`migrated_user_id` identifies the new user. Submission is not completion:\neligibility and ticket-volume checks can still reject the background work.\n`source_user` uses the standard [User JSON format](/api-reference/ticketing/users/users/#json-format).\nResponse examples below show selected user fields, not the complete user object.\n\n#### Allowed For\n\n* Admins and agents permitted to edit the source user and the user in the destination scope\n\n#### Availability\n\nRequires full brand user separation and customer-directed migrations enabled\nfor the account. Returns 404 when this feature is unavailable; authorization\nor parameter checks can fail before the feature check.\n",
+        "description": "Creates a user in the brand selected by `user.separation` and moves that\nbrand's ticket references from the source to the new user. The source stays\nin its original scope; references for other brands remain with it.\n\nThe source must be an active end user in account scope or another brand's\nscope. The destination must be an active brand currently accepting users\ninto its separated scope. Cloning into account scope or the source's own\nscope is not supported. Ticket-sharing users cannot be cloned. Matching\nidentities or external IDs already owned in the destination scope cause\nrejection; use Merge or Move References to reuse an existing user.\n\nNo brand interactions are required. This explicitly chosen action can\ntherefore preserve a source that the brand-run migration would update or\nignore. No brand migration run or `migration_id` is required.\n\nReturns HTTP 200 with a `brand_user_migration`, a null `migration_id`, and\nnested `job_status`. Work runs asynchronously. Poll the returned URL with\nthe global OAuth `read` scope. The completed job's `results` is a single\nobject, not an array; inspect `success` and `status`. A successful result's\n`migrated_user_id` identifies the new user. Submission is not completion:\neligibility and ticket-volume checks can still reject the background work.\n`source_user` uses the standard [User JSON format](/api-reference/ticketing/users/users/#json-format).\nResponse examples below show selected user fields, not the complete user object.\n\n#### Allowed For\n\n* Admins and agents permitted to edit the source user and the user in the destination scope\n\n#### Availability\n\nRequires user separation and access to this operation for your account.\nReturns 404 when the operation is unavailable. Authorization or parameter\nchecks can fail before the availability check.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -34376,7 +34355,7 @@
           "Users"
         ],
         "summary": "Merge End Users",
-        "description": "Merges the end user specified in the path parameter into the existing end user specified in the request body.\n\nWithin the same separation scope, the normal merge rules apply. End users\ncreated by sharing agreements cannot be merged.\n\nTo be eligible for merging, the user in the path parameter must be a requester on 10,000 or fewer tickets. Otherwise, the merge will be blocked.\n\nAgents, admins, and users with more than 10,000 requested tickets cannot be merged.\n\n#### Merging across separation scopes\n\nWith full brand user separation and customer-directed migrations enabled,\nthe source and selected destination can belong to different scopes. Both\nmust be active end users in the authenticated account. If the destination\nis brand-scoped, the source must have no confirmed interactions outside\nthat brand. If the destination is account-scoped, the source must have no\nconfirmed brand interactions. Comment interactions can also prevent a merge.\nMatching identities and external IDs in the destination scope must belong\nto the selected destination, not additional users. The ordinary merge\nrestrictions, ticket-volume limit, and configured identity limit also apply.\n\nCross-scope merges run asynchronously, but HTTP 200 still returns the\nselected destination `user`, not a migration resource, job ID, or polling\nURL. It acknowledges submission and does not confirm that the background\nmerge finished. No brand migration run or `migration_id` is required.\nA source already held by another migration returns 422, not 409, on this\nendpoint. Repeating the request is not a job-status query.\n\nOAuth accepts `users:write`, global `write`, or global `read` for this\nendpoint. A token scope does not grant the caller permission to merge users.\n\nFor more information about how user data is merged, see [Merging a user's duplicate account](https://support.zendesk.com/hc/en-us/articles/4408887695898) in Zendesk help.\n\n#### Allowed For\n\n* Admins or agents with permission to edit end users\n",
+        "description": "Merges the end user specified in the path parameter into the existing end user specified in the request body.\n\nEnd users created by sharing agreements cannot be merged.\n\nTo be eligible for merging, the user in the path parameter must be a requester on 10,000 or fewer tickets. Otherwise, the merge will be blocked.\n\nAgents, admins, and users with more than 10,000 requested tickets cannot be merged.\n\nFor more information about how user data is merged, see [Merging a user's duplicate account](https://support.zendesk.com/hc/en-us/articles/4408887695898) in Zendesk help.\n\n#### Allowed For\n\n* Admins or agents with permission to edit end users\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -34403,13 +34382,6 @@
                 ]
               },
               "examples": {
-                "cross_scope": {
-                  "value": {
-                    "user": {
-                      "id": 202
-                    }
-                  }
-                },
                 "default": {
                   "$ref": "#/components/examples/MergeEndUsersRequestExample"
                 }
@@ -34419,7 +34391,7 @@
         },
         "responses": {
           "200": {
-            "description": "Destination user; for a cross-scope merge this acknowledges asynchronous submission, not completion",
+            "description": "Destination user. The `Zendesk-RateLimit-Inflight-Jobs` header is present\nonly when job admission metadata is available for a cross-scope merge.\n",
             "headers": {
               "Zendesk-RateLimit-Inflight-Jobs": {
                 "$ref": "#/components/headers/UserMigrationInflightJobs"
@@ -34443,18 +34415,6 @@
                       }
                     }
                   },
-                  "cross_scope_accepted": {
-                    "value": {
-                      "user": {
-                        "email": "sam@example.com",
-                        "id": 202,
-                        "name": "Sam Example",
-                        "separation": {
-                          "scope": "account"
-                        }
-                      }
-                    }
-                  },
                   "default": {
                     "value": {
                       "user": {
@@ -34468,7 +34428,7 @@
             }
           },
           "422": {
-            "description": "Merge rejected, including cross-scope eligibility, identity or ticket\nlimits, or another migration holding the source. Returns an error\nstring when a message is available; otherwise the response has no body.\n",
+            "description": "Merge rejected. Returns an error string when available, or no body.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34515,6 +34475,134 @@
         ]
       }
     },
+    "/api/v2/users/{user_id}/migration_eligibility": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UserId"
+        }
+      ],
+      "get": {
+        "operationId": "CheckUserMigrationEligibility",
+        "tags": [
+          "User Separation"
+        ],
+        "summary": "Check User Migration Eligibility",
+        "description": "Checks which ad-hoc migration actions are available for the source user in\nthe requested destination scope. This check is optional and does not change\neither user or start a migration. Eligibility can change before execution.\n\nSet `brand_id` to `0` for account scope. Otherwise, specify an active brand with\na separated user scope. Without `target_user_id`, only\n[Clone](#clone-user-into-a-separated-brand) and\n[Update](/api-reference/ticketing/users/users/#update-user) are evaluated;\n`move_references` and `merge` are both false. To also check\n[Move References](#move-user-references-across-scopes) and\n[Merge](/api-reference/ticketing/users/users/#merge-end-users), supply the ID\nof the destination user in that scope. Here, the path ID identifies the\nsource user. A missing or inaccessible target user returns 404 with no\nresponse body.\n\n#### Allowed For\n\n* Admins and agents who can edit the source user and, if supplied, the destination user\n\n#### Availability\n\nAvailable to accounts with access to user separation migration operations.\nThe endpoint returns 404 if it isn't enabled for the account.\n",
+        "parameters": [
+          {
+            "name": "brand_id",
+            "in": "query",
+            "description": "Destination brand ID, or `0` for account scope",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1001
+          },
+          {
+            "name": "target_user_id",
+            "in": "query",
+            "description": "Destination user ID for evaluating Move References and Merge",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 12345
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eligibility for each ad-hoc migration action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserMigrationEligibilityResponse"
+                },
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/UserMigrationEligibilityResponseExample"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The supplied target user does not exist or is inaccessible, or the eligibility endpoint is not enabled for the account. The response has no body."
+          },
+          "422": {
+            "description": "The destination brand is invalid or the target user is not in the requested scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "brand_id_mismatch"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "message": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "message"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "examples": {
+                  "default": {
+                    "value": {
+                      "error": "brand_id_mismatch"
+                    }
+                  },
+                  "invalid_brand": {
+                    "value": {
+                      "error": {
+                        "message": "Brand invalid",
+                        "title": "404 Not Found"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/UserMigrationInteractionLookupUnavailable"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "users:read"
+            ]
+          },
+          {
+            "oauth2": [
+              "read"
+            ]
+          }
+        ]
+      }
+    },
     "/api/v2/users/{user_id}/move_references": {
       "parameters": [
         {
@@ -34524,11 +34612,11 @@
       "post": {
         "operationId": "MoveUserReferences",
         "tags": [
-          "Users",
+          "User Separation",
           "Brand User Migrations"
         ],
         "summary": "Move User References Across Scopes",
-        "description": "Moves one brand's ticket references from the source user in the path to\nthe existing destination user selected by `user.id`. Both users remain in\ntheir original scopes, their identities are not merged, and references for\nother brands remain with the source. The destination is explicit, not\nselected by email or external-ID matching.\n\nBoth users must be active end users in different separation scopes and\nbelong to the authenticated account. `brand.id` selects an active brand\nin that account. If the destination is brand-scoped, it must be that same\nbrand. If the destination is account-scoped, an explicitly selected brand\ncan differ from the source user's brand. If `brand.id` is omitted, the API\ndefaults to the source brand for brand-to-account moves, otherwise the\ndestination brand. Supplying it explicitly is recommended.\n\nNo brand migration run or `migration_id` is required. HTTP 200 returns a\n`brand_user_migration` with a null `migration_id` and nested `job_status`.\nWork runs asynchronously. Poll the job URL with the global OAuth `read`\nscope. The completed job's `results` is a single object with `success`,\n`status`, and, when successful, `migrated_user_id` identifying the selected\ndestination. Submission is not completion: eligibility and ticket-volume\nchecks can still reject the background work.\n`source_user` uses the standard [User JSON format](/api-reference/ticketing/users/users/#json-format).\nResponse examples below show selected user fields, not the complete user object.\n\n#### Allowed For\n\n* Admins and agents permitted to edit both source and destination users\n\n#### Availability\n\nRequires full brand user separation and customer-directed migrations enabled\nfor the account. Returns 404 when this feature is unavailable; authorization\nor parameter checks can fail before the feature check.\n",
+        "description": "Moves one brand's ticket references from the source user in the path to\nthe existing destination user selected by `user.id`. Both users remain in\ntheir original scopes, their identities are not merged, and references for\nother brands remain with the source. The destination is explicit, not\nselected by email or external-ID matching.\n\nBoth users must be active end users in different separation scopes and\nbelong to the authenticated account. `brand.id` selects an active brand\nin that account. If the destination is brand-scoped, it must be that same\nbrand. If the destination is account-scoped, an explicitly selected brand\ncan differ from the source user's brand. If `brand.id` is omitted, the API\ndefaults to the source brand for brand-to-account moves, otherwise the\ndestination brand. Supplying it explicitly is recommended.\n\nNo brand migration run or `migration_id` is required. HTTP 200 returns a\n`brand_user_migration` with a null `migration_id` and nested `job_status`.\nWork runs asynchronously. Poll the job URL with the global OAuth `read`\nscope. The completed job's `results` is a single object with `success`,\n`status`, and, when successful, `migrated_user_id` identifying the selected\ndestination. Submission is not completion: eligibility and ticket-volume\nchecks can still reject the background work.\n`source_user` uses the standard [User JSON format](/api-reference/ticketing/users/users/#json-format).\nResponse examples below show selected user fields, not the complete user object.\n\n#### Allowed For\n\n* Admins and agents permitted to edit both source and destination users\n\n#### Availability\n\nRequires user separation and access to this operation for your account.\nReturns 404 when the operation is unavailable. Authorization or parameter\nchecks can fail before the availability check.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -43586,7 +43674,8 @@
           },
           "help_desk_size": {
             "type": "string",
-            "description": "The account's help desk size, for example \"Small team\""
+            "description": "The account's help desk size, for example \"Small team\"",
+            "nullable": true
           },
           "is_elite": {
             "type": "boolean",
@@ -45291,10 +45380,6 @@
                 "type": "string",
                 "description": "Name of the staged file."
               },
-              "promoted_attachment_id": {
-                "type": "string",
-                "description": "Permanent identifier of the promoted file. Present only when the upload was staged with `promote=true`."
-              },
               "size": {
                 "type": "integer",
                 "description": "Size of the staged file in bytes."
@@ -45390,6 +45475,81 @@
             }
           }
         }
+      },
+      "ApprovalRequestAttachmentCreateRequest": {
+        "title": "ApprovalRequestAttachmentCreateRequest",
+        "type": "object",
+        "properties": {
+          "approval_attachment_tokens": {
+            "type": "array",
+            "description": "Staged upload tokens from [Create Approval Attachment Upload](/api-reference/ticketing/approvals/create_approval_attachment_upload).\nEach token is consumed once to attach its staged file to the approval request.\nMaximum five, matching the attachments limit.\n",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "1s3vvnrtu4qzcstgpxfsvvunr"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "approval_attachment_tokens"
+        ]
+      },
+      "ApprovalRequestAttachmentObject": {
+        "title": "ApprovalRequestAttachmentObject",
+        "type": "object",
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "description": "MIME type of the attached file"
+          },
+          "content_url": {
+            "type": "string",
+            "description": "URL for downloading the attachment"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "When the attachment was added"
+          },
+          "created_by": {
+            "type": "string",
+            "description": "Name of the user who added the attachment"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Name of the attached file"
+          },
+          "id": {
+            "type": "string",
+            "description": "The attachment's id"
+          },
+          "malware_scan_status": {
+            "type": "string",
+            "description": "The attachment's malware scan verdict, e.g. malware_not_found"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Size of the attached file in bytes"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ApprovalRequestAttachmentsListResponse": {
+        "title": "ApprovalRequestAttachmentsListResponse",
+        "type": "object",
+        "properties": {
+          "custom_object_record_attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalRequestAttachmentObject"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "custom_object_record_attachments"
+        ]
       },
       "ApprovalRequestCreateRequest": {
         "title": "ApprovalRequestCreateRequest",
@@ -45689,6 +45849,14 @@
                   }
                 },
                 "nullable": true
+              },
+              "attachments": {
+                "type": "array",
+                "description": "Files attached to this approval request, most recent last. Present when the account has the approvals attachments feature enabled",
+                "items": {
+                  "$ref": "#/components/schemas/ApprovalRequestAttachmentObject"
+                },
+                "readOnly": true
               },
               "clarification_flow_messages": {
                 "type": "array",
@@ -50078,6 +50246,51 @@
         "required": [
           "organization"
         ]
+      },
+      "CreateOrganizationMergeResponse": {
+        "type": "object",
+        "properties": {
+          "job_status": {
+            "$ref": "#/components/schemas/JobStatusObject"
+          },
+          "organization_merge": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "string"
+              },
+              "loser_id": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "new",
+                  "in_progress",
+                  "error",
+                  "complete"
+                ]
+              },
+              "url": {
+                "type": "string",
+                "format": "string"
+              },
+              "winner_id": {
+                "type": "integer",
+                "format": "int64"
+              }
+            },
+            "required": [
+              "id",
+              "url",
+              "loser_id",
+              "winner_id",
+              "status"
+            ]
+          }
+        }
       },
       "CreateOrganizationRequest": {
         "type": "object",
@@ -65616,56 +65829,56 @@
             "type": "object",
             "description": "Automations to manage, keyed by identifier",
             "additionalProperties": {
-              "$ref": "ResourceCollectionAutomationDefinition.yaml"
+              "$ref": "#/components/schemas/ResourceCollectionAutomationDefinition"
             }
           },
           "macros": {
             "type": "object",
             "description": "Macros to manage, keyed by identifier",
             "additionalProperties": {
-              "$ref": "ResourceCollectionMacroDefinition.yaml"
+              "$ref": "#/components/schemas/ResourceCollectionMacroDefinition"
             }
           },
           "organization_fields": {
             "type": "object",
             "description": "Custom organization fields to manage, keyed by identifier",
             "additionalProperties": {
-              "$ref": "ResourceCollectionCustomFieldDefinition.yaml"
+              "$ref": "#/components/schemas/ResourceCollectionCustomFieldDefinition"
             }
           },
           "targets": {
             "type": "object",
             "description": "Targets to manage, keyed by identifier",
             "additionalProperties": {
-              "$ref": "ResourceCollectionTargetDefinition.yaml"
+              "$ref": "#/components/schemas/ResourceCollectionTargetDefinition"
             }
           },
           "ticket_fields": {
             "type": "object",
             "description": "Ticket fields to manage, keyed by identifier",
             "additionalProperties": {
-              "$ref": "ResourceCollectionTicketFieldDefinition.yaml"
+              "$ref": "#/components/schemas/ResourceCollectionTicketFieldDefinition"
             }
           },
           "triggers": {
             "type": "object",
             "description": "Triggers to manage, keyed by identifier",
             "additionalProperties": {
-              "$ref": "ResourceCollectionTriggerDefinition.yaml"
+              "$ref": "#/components/schemas/ResourceCollectionTriggerDefinition"
             }
           },
           "user_fields": {
             "type": "object",
             "description": "Custom user fields to manage, keyed by identifier",
             "additionalProperties": {
-              "$ref": "ResourceCollectionCustomFieldDefinition.yaml"
+              "$ref": "#/components/schemas/ResourceCollectionCustomFieldDefinition"
             }
           },
           "views": {
             "type": "object",
             "description": "Views to manage, keyed by identifier",
             "additionalProperties": {
-              "$ref": "ResourceCollectionViewDefinition.yaml"
+              "$ref": "#/components/schemas/ResourceCollectionViewDefinition"
             }
           }
         },
@@ -82418,6 +82631,15 @@
         },
         "example": true
       },
+      "ApprovalRequestIdParam": {
+        "name": "approval_request_id",
+        "in": "path",
+        "description": "The ID of the approval request",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
       "ArchiveImmediately": {
         "name": "archive_immediately",
         "in": "query",
@@ -86063,7 +86285,6 @@
           "approval_attachment_upload": {
             "content_type": "application/pdf",
             "filename": "offer_letter.pdf",
-            "promoted_attachment_id": "01KFP3S9EVXF9CKAYY080NV98F",
             "size": 2532,
             "token": "8chz0tqu0rsp7xfn9aj2vht6"
           }
@@ -86084,6 +86305,22 @@
               "id": "msg_123",
               "message": "Can you clarify the budget line?",
               "via": "SUPPORT"
+            }
+          ]
+        }
+      },
+      "ApprovalRequestAttachmentsListResponseExample": {
+        "value": {
+          "custom_object_record_attachments": [
+            {
+              "content_type": "image/png",
+              "content_url": "https://example.zendesk.com/api/v2/approval_workflow_instances/01M9GQS010PY7DP1MHQCNHMJ4W/approval_requests/01M9GQS081TR2BTNZTQSRHCN0V/attachments/01M9GQS09EAF5CE7NS08ACTB4N/download",
+              "created_at": "2026-12-10T19:44:39Z",
+              "created_by": "Kate",
+              "filename": "image.png",
+              "id": "01M9GQS09EAF5CE7NS08ACTB4N",
+              "malware_scan_status": "malware_not_found",
+              "size": 26011
             }
           ]
         }
@@ -88053,6 +88290,22 @@
           "organization": {
             "id": "123",
             "name": "My Organization"
+          }
+        }
+      },
+      "CreateOrganizationMergeResponseExample": {
+        "value": {
+          "job_status": {
+            "id": "V3-735741f37ce5b4ab217ed9f3476481c4",
+            "status": "queued",
+            "url": "https://company.zendesk.com/api/v2/job_statuses/V3-735741f37ce5b4ab217ed9f3476481c4.json"
+          },
+          "organization_merge": {
+            "id": "01HPZM6206BF4G63783E5349AD",
+            "loser_id": 123,
+            "status": "new",
+            "url": "https://company.zendesk.com/api/v2/organization_merges/01HPZM6206BF4G63783E5349AD.json",
+            "winner_id": 54321
           }
         }
       },

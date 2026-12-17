@@ -12513,7 +12513,7 @@
         "properties": {
           "templates": {
             "type": "object",
-            "description": "Hash of template names to template content strings, plus optional `metadata`, `assets`, and `variables` entries.\n",
+            "description": "Hash of template names to template content strings, plus optional `metadata`, `assets`, `variables`,\nand `component_variables` entries.\n",
             "properties": {
               "assets": {
                 "type": "object",
@@ -12522,6 +12522,43 @@
                   "type": "string",
                   "x-zoas-sensitive-data": {
                     "category": "unstructured"
+                  }
+                }
+              },
+              "component_variables": {
+                "type": "object",
+                "description": "Component name to local setting overrides. Omitted settings use their component defaults.",
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "x-zoas-sensitive-data": {
+                          "category": "unstructured"
+                        }
+                      },
+                      {
+                        "type": "integer",
+                        "x-zoas-sensitive-data": {
+                          "category": "not-pii"
+                        }
+                      },
+                      {
+                        "type": "boolean",
+                        "x-zoas-sensitive-data": {
+                          "category": "not-pii"
+                        }
+                      }
+                    ]
+                  },
+                  "type": "object",
+                  "x-zoas-sensitive-data": {
+                    "category": "unstructured"
+                  }
+                },
+                "example": {
+                  "request_list": {
+                    "heading_text": ""
                   }
                 }
               },
@@ -12542,7 +12579,7 @@
               },
               "variables": {
                 "type": "object",
-                "description": "Variable key to value mappings (string, integer, or boolean).",
+                "description": "Theme variable key to value mappings (string, integer, or boolean).",
                 "additionalProperties": {}
               }
             },
