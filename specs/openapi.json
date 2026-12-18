@@ -28714,7 +28714,7 @@
             }
           },
           {
-            "$ref": "#/components/parameters/CursorPaginationPage"
+            "$ref": "#/components/parameters/DualPaginationPage"
           }
         ],
         "responses": {
@@ -40722,7 +40722,7 @@
         "properties": {
           "brand_user_separation_scope_query_default": {
             "type": "string",
-            "description": "Silently dropped without effect unless the account has\n`has_brand_user_separation_scope_query_param?`\n(`settings_controller_support.rb`).\n"
+            "description": "Ignored unless the account is eligible for Full Separation EAP\n(`has_brand_user_separation_eap?` in `settings_controller_support.rb`).\n"
           },
           "default_brand_id": {
             "type": "integer",
@@ -42968,6 +42968,9 @@
             "type": "boolean"
           },
           "agent_ticket_deletion": {
+            "type": "boolean"
+          },
+          "allow_group_agents_as_followers_via_email_ccs": {
             "type": "boolean"
           },
           "allow_group_reset": {
@@ -72097,14 +72100,25 @@
       },
       "TicketCommentsResponse": {
         "type": "object",
-        "properties": {
-          "comments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TicketCommentObject"
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "comments": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TicketCommentObject"
+                }
+              }
             }
+          },
+          {
+            "$ref": "#/components/schemas/OffsetPaginationObject"
+          },
+          {
+            "$ref": "#/components/schemas/CursorPaginationMeta"
           }
-        }
+        ]
       },
       "TicketContentPin": {
         "type": "object",
